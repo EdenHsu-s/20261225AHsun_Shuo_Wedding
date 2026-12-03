@@ -343,7 +343,7 @@
         <p><strong>🅿️ 停車：</strong>請停放於「棧貳庫蓬萊停車場」，每30分鐘30元，當日最高上限300元。</p>
       </div>
 
-      <button class="btn-primary" onclick="startNewForm()">繼續填寫出席回條 ➔</button>
+      <!--<button class="btn-primary" onclick="startNewForm()">繼續填寫出席回條 ➔</button>-->
       <button class="btn-primary btn-outline" onclick="openQueryModal()">🔍 查詢 / 修改報名資料</button>
     </div>
 
@@ -597,6 +597,49 @@
     function populateFormWithData(rowIndex, data) {
       currentEditRowIndex = rowIndex;
 
+      // 1. 標題改為檢視模式
+      document.getElementById('form-title').innerText = "📋 您的喜宴報名資料 📋";
+
+      // 基本欄位帶入
+      document.getElementById('name').value = data.name || "";
+      document.getElementById('attendance').value = data.attendance || "";
+      toggleAttendanceBranch();
+
+      if (data.attendance === "出席") {
+        document.getElementById('phone').value = data.phone || "";
+        document.getElementById('relation').value = data.relation || "";
+        document.getElementById('invite_type').value = data.invite_type || "";
+        checkAddress();
+        document.getElementById('address').value = data.address === "無" ? "" : (data.address || "");
+
+        document.getElementById('adult_count').value = data.adult_count || 1;
+        document.getElementById('child_count').value = data.child_count || 0;
+
+        const guestNamesArr = (data.guest_names && data.guest_names !== "無") ? data.guest_names.split("、") : [];
+        updateGuestNameFields(guestNamesArr);
+
+        const childAgesArr = (data.child_ages && data.child_ages !== "無") ? data.child_ages.split("、") : [];
+        updateChildAgeFields(childAgesArr);
+
+        document.getElementById('baby_chair').value = data.baby_chair || 0;
+        document.getElementById('veg_count').value = data.veg_count || 0;
+      }
+
+      document.getElementById('blessing_message').value = data.blessing_message === "無" ? "" : (data.blessing_message || "");
+
+      // 2. 將表單內所有輸入框與下拉選單設為「停用 (唯讀)」，防止修改
+      document.querySelectorAll('#rsvpForm input, #rsvpForm select, #rsvpForm textarea').forEach(el => {
+        el.disabled = true;
+      });
+
+      // 3. 隱藏「更新報名資料」送出按鈕，只保留「返回介紹」按鈕
+      document.getElementById('submitBtn').parentElement.style.display = 'none';
+
+      showForm();
+    }
+    /*function populateFormWithData(rowIndex, data) {
+      currentEditRowIndex = rowIndex;
+
       // 切換標題與按鈕狀態
       document.getElementById('form-title').innerText = "✏️ 修改喜宴出席回條 ✏️";
       document.getElementById('submitBtn').innerText = "更新報名資料";
@@ -632,7 +675,7 @@
 
       showForm();
       alert("已成功載入您的報名資料，修改後請點擊「更新報名資料」。");
-    }
+    }*/
 
     // --- 動態分支控制（選擇出席 / 不出席） ---
     function toggleAttendanceBranch() {
